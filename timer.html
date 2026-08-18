@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apple Glassmorphism Timer</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: url('WhatsApp Image 2026-08-15 at 8.16.20 PM.jpeg') center/cover no-repeat;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    position: relative;
+  }
+
+  .logo {
+    position: absolute;
+    top: 40px;
+    left: 40px;
+    max-width: 600px;
+    height: auto;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.3));
+  }
+  
+  .glass-timer {
+    background: rgba(255, 255, 255, 0.03); 
+    backdrop-filter: blur(40px); 
+    -webkit-backdrop-filter: blur(40px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 40px;
+    padding: 60px 80px;
+    text-align: center;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    color: #fff;
+  }
+
+  .time-adjust {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .icon-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    font-size: 1.5rem;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .icon-btn:hover { background: rgba(255, 255, 255, 0.25); }
+  .icon-btn:active { transform: scale(0.9); }
+
+  .set-time {
+    font-size: 1.4rem;
+    font-weight: 300;
+    width: 70px;
+  }
+
+  .time-display {
+    font-size: 8rem;
+    font-weight: 100;
+    letter-spacing: -3px;
+    margin: 10px 0 30px 0;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  }
+
+  .controls button {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 12px 32px;
+    margin: 0 8px;
+    border-radius: 20px;
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .controls button:hover { background: rgba(255, 255, 255, 0.25); }
+</style>
+</head>
+<body>
+
+<img src="latent-logo.png" alt="Logo" class="logo" onerror="this.style.display='none'">
+
+<div class="glass-timer">
+  <div class="time-adjust">
+    <button class="icon-btn" onclick="adjustTime(-1)">-</button>
+    <div class="set-time" id="set-mins">5 min</div>
+    <button class="icon-btn" onclick="adjustTime(1)">+</button>
+  </div>
+  
+  <div class="time-display" id="display">05:00</div>
+  
+  <div class="controls">
+    <button onclick="startTimer()">Start</button>
+    <button onclick="pauseTimer()">Pause</button>
+    <button onclick="resetTimer()">Reset</button>
+  </div>
+</div>
+
+<script>
+  let displayRef = document.getElementById('display');
+  let setMinsRef = document.getElementById('set-mins');
+  
+  const tickAudio = new Audio('tick.mp3');
+  const endAudio = new Audio('end.mp3');
+  
+  let timer = null;
+  let setMinutes = 5;
+  let totalSeconds = setMinutes * 60;
+  let isRunning = false;
+  let endPlayCount = 0;
+
+  endAudio.addEventListener('ended', () => {
+    endPlayCount++;
+    if (endPlayCount < 2) {
+      endAudio.play();
+    }
+  });
+
+  function updateDisplay(secondsLeft) {
+    let m = Math.floor(secondsLeft / 60);
+    let s = secondsLeft % 60;
+    displayRef.innerHTML = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  }
+
+  function adjustTime(change) {
+    if (isRunning) return; 
+    setMinutes = Math.max(1, setMinutes + change); 
+    setMinsRef.innerText = setMinutes + ' min';
+    totalSeconds = setMinutes * 60;
+    updateDisplay(totalSeconds);
+  }
+
+  function startTimer() {
+    if (isRunning || totalSeconds <= 0) return;
+    isRunning = true;
+    timer = setInterval(() => {
+      totalSeconds--;
+      updateDisplay(totalSeconds);
+      
+      if (totalSeconds <= 10 && totalSeconds > 0) {
+        tickAudio.currentTime = 0;
+        tickAudio.play();
+      }
+
+      if (totalSeconds <= 0) {
+        clearInterval(timer);
+        isRunning = false;
+        endPlayCount = 0;
+        endAudio.play();
+      }
+    }, 1000);
+  }
+
+  function pauseTimer() {
+    clearInterval(timer);
+    isRunning = false;
+  }
+
+  function resetTimer() {
+    clearInterval(timer);
+    isRunning = false;
+    totalSeconds = setMinutes * 60;
+    updateDisplay(totalSeconds);
+    tickAudio.pause();
+    endAudio.pause();
+    tickAudio.currentTime = 0;
+    endAudio.currentTime = 0;
+  }
+</script>
+
+</body>
+</html>
